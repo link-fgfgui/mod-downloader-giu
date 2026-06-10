@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(ls /home/link/.minecraft/versions/ | head -10)",
+      "Read(//home/link/.minecraft/versions/**)",
+      "Bash(git -C /home/link/Documents/golangdev/mod-downloader log --oneline -10)"
+    ]
+  }
+}
