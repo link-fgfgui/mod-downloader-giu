@@ -1,0 +1,6 @@
+[submodule "lib-src/cimgui-go"]
+	path = lib-src/cimgui-go
+	url = https://github.com/link-fgfgui/cimgui-go.git
+[submodule "lib-src/giu"]
+	path = lib-src/giu
+	url = https://github.com/link-fgfgui/giu.git
