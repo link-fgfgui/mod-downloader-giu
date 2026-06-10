@@ -8,11 +8,12 @@ require (
 	github.com/AllenDang/giu v0.15.0
 	github.com/BurntSushi/toml v1.5.0
 	github.com/cavaliergopher/grab/v3 v3.0.1
-	github.com/flopp/go-findfont v0.1.0
 	github.com/ilyakaznacheev/cleanenv v1.5.0
 	github.com/sjet47/go-curseforge v0.6.0
+	github.com/slackhq/deanimator v0.0.1
 	github.com/sqweek/dialog v0.0.0-20260123140253-64c163d53aac
 	github.com/tidwall/buntdb v1.3.2
+	golang.org/x/image v0.42.0
 )
 
 require (
@@ -42,7 +43,6 @@ require (
 	github.com/russross/blackfriday/v2 v2.1.0 // indirect
 	github.com/sahilm/fuzzy v0.1.2 // indirect
 	github.com/shopspring/decimal v1.4.0 // indirect
-	github.com/slackhq/deanimator v0.0.1 // indirect
 	github.com/spf13/cast v1.7.0 // indirect
 	github.com/tidwall/btree v1.4.2 // indirect
 	github.com/tidwall/gjson v1.14.3 // indirect
@@ -56,7 +56,6 @@ require (
 	golang.design/x/hotkey v0.4.1 // indirect
 	golang.design/x/mainthread v0.3.0 // indirect
 	golang.org/x/crypto v0.50.0 // indirect
-	golang.org/x/image v0.42.0 // indirect
 	golang.org/x/mod v0.36.0 // indirect
 	golang.org/x/sync v0.21.0 // indirect
 	golang.org/x/sys v0.45.0 // indirect
@@ -70,3 +69,7 @@ require (
 )
 
 tool github.com/abice/go-enum
+
+replace github.com/AllenDang/cimgui-go => ./lib-src/cimgui-go
+
+replace github.com/AllenDang/giu => ./lib-src/giu

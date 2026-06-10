@@ -10,4 +10,5 @@ mods.db-wal
 exampleJars/
 dev.sh
 mods.buntdb
-lib-src/
+lib-src/imgui-1.92.8/
+mod-downloader.exe
