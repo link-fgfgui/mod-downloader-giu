@@ -129,6 +129,7 @@ type giuUI struct {
 	minecraftDirValid    bool
 	isRefreshingVersions bool
 	isRefreshingMods     bool
+	isSelectingInstance  bool
 
 	searchText          string
 	searchMinecraft     string
@@ -396,12 +397,15 @@ func (ui *giuUI) drawSidebarCollapsedFooter() {
 func (ui *giuUI) drawSidebarVersionControls() {
 	g.Separator().Build()
 	selectedIndex := indexOf(ui.versionNames, ui.selectedInstanceName)
+	disabled := ui.isSelectingInstance || ui.isRefreshingVersions
 	g.Row(
-		g.Combo("Version", ui.selectedInstanceName, ui.versionNames, &selectedIndex).Size(-42).OnChange(func() {
-			if int(selectedIndex) >= 0 && int(selectedIndex) < len(ui.versionNames) {
-				go ui.selectInstance(ui.versionNames[selectedIndex])
-			}
-		}),
+		g.Style().SetDisabled(disabled).To(
+			g.Combo("Version", ui.selectedInstanceName, ui.versionNames, &selectedIndex).Size(-42).OnChange(func() {
+				if int(selectedIndex) >= 0 && int(selectedIndex) < len(ui.versionNames) {
+					go ui.selectInstance(ui.versionNames[selectedIndex])
+				}
+			}),
+		),
 		ui.iconButton(iconRefresh, "Refresh versions", false, 34, 0, ui.isRefreshingVersions, func() {
 			go ui.refreshVersions(true)
 		}),
@@ -1228,12 +1232,18 @@ func (ui *giuUI) refreshSelectedMods() {
 }
 
 func (ui *giuUI) selectInstance(versionName string) {
+	ui.mu.Lock()
+	ui.isSelectingInstance = true
+	ui.mu.Unlock()
+	ui.requestUpdate()
+
 	version := ui.app.SelectVersion(versionName)
 	if !validMinecraftInstance(version) {
 		panic("select instance failed: invalid minecraft version or mod loader")
 	}
 	ui.mu.Lock()
 	ui.applySelectedVersionLocked(version)
+	ui.isSelectingInstance = false
 	ui.mu.Unlock()
 	ui.refreshDownloadStates()
 	ui.requestUpdate()
