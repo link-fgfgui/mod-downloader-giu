@@ -402,8 +402,8 @@ func (ui *giuUI) drawSidebarVersionControls() {
 				go ui.selectInstance(ui.versionNames[selectedIndex])
 			}
 		}),
-		ui.iconButton(iconRefresh, "Refresh", false, 34, 0, ui.isRefreshingMods, func() {
-			go ui.refreshSelectedMods()
+		ui.iconButton(iconRefresh, "Refresh versions", false, 34, 0, ui.isRefreshingVersions, func() {
+			go ui.refreshVersions(true)
 		}),
 	).Build()
 	g.InputText(&ui.minecraftDir).Label(".minecraft folder").Size(-1).Flags(g.InputTextFlagsReadOnly).Build()
@@ -1194,6 +1194,9 @@ func (ui *giuUI) refreshVersions(force bool) {
 
 	names := make([]string, 0, len(versions))
 	for _, version := range versions {
+		if !validMinecraftInstance(version) {
+			continue
+		}
 		name := firstNonEmpty(version.Name, version.ID)
 		if name != "" {
 			names = append(names, name)
@@ -1203,17 +1206,11 @@ func (ui *giuUI) refreshVersions(force bool) {
 	ui.mu.Lock()
 	ui.versionNames = names
 	ui.isRefreshingVersions = false
-	selectedName := ui.selectedInstanceName
-	if ui.selectedInstanceName == "" && len(names) > 0 {
-		ui.selectedInstanceName = names[0]
-		selectedName = ui.selectedInstanceName
+	if ui.selectedInstanceName != "" && !contains(names, ui.selectedInstanceName) {
+		ui.selectedInstanceName = ""
 	}
 	ui.mu.Unlock()
 
-	selected := ui.app.GetSelectedVersion()
-	if selectedName != "" && selected.Name == "" && selected.ID == "" {
-		ui.selectInstance(selectedName)
-	}
 	ui.requestUpdate()
 }
 
@@ -1232,6 +1229,9 @@ func (ui *giuUI) refreshSelectedMods() {
 
 func (ui *giuUI) selectInstance(versionName string) {
 	version := ui.app.SelectVersion(versionName)
+	if !validMinecraftInstance(version) {
+		panic("select instance failed: invalid minecraft version or mod loader")
+	}
 	ui.mu.Lock()
 	ui.applySelectedVersionLocked(version)
 	ui.mu.Unlock()
@@ -1246,6 +1246,14 @@ func (ui *giuUI) applySelectedVersion(version mcstructs.VersionInfo) {
 }
 
 func (ui *giuUI) applySelectedVersionLocked(version mcstructs.VersionInfo) {
+	if version.Name == "" && version.ID == "" {
+		ui.selectedVersion = mcstructs.VersionInfo{}
+		ui.selectedInstanceName = ""
+		return
+	}
+	if !validMinecraftInstance(version) {
+		panic("apply selected version failed: invalid minecraft version or mod loader")
+	}
 	if version.Name != "" || version.ID != "" {
 		ui.selectedVersion = version
 		ui.selectedInstanceName = firstNonEmpty(version.Name, version.ID)
